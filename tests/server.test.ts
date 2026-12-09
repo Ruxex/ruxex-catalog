@@ -34,6 +34,15 @@ it("includes all story modules in the initial catalog entry", async () => {
 	}
 });
 
+it("uses port 6006 by default while allowing an explicit port override", async () => {
+	const defaultServer = await createCatalogServer({ root: process.cwd() });
+	expect(defaultServer.config.server.port).toBe(6006);
+	await defaultServer.close();
+
+	server = await createCatalogServer({ root: process.cwd(), port: 0 });
+	expect(server.config.server.port).toBe(0);
+});
+
 it("serves the catalog entry while retaining the consumer Vite configuration", async () => {
 	server = await createCatalogServer({ root: process.cwd(), port: 0 });
 	await server.listen();

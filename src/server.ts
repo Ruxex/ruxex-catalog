@@ -16,7 +16,7 @@ export async function createCatalogServer({
 	return createServer({
 		root,
 		base: "/",
-		server: { port, fs: { allow: [root, runtimeDir] } },
+		server: { port: port ?? 6006, fs: { allow: [root, runtimeDir] } },
 		resolve: { dedupe: ["react", "react-dom"] },
 		optimizeDeps: {
 			include: ["react", "react/jsx-runtime", "react-dom/client"],
