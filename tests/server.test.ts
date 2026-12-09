@@ -40,7 +40,8 @@ it("serves the catalog entry while retaining the consumer Vite configuration", a
 	const address = server.httpServer?.address();
 	if (!address || typeof address === "string")
 		throw new Error("No HTTP server");
-	const html = await fetch(`http://127.0.0.1:${address.port}/`).then(
+	const host = address.family === "IPv6" ? `[${address.address}]` : address.address;
+	const html = await fetch(`http://${host}:${address.port}/`).then(
 		(response) => response.text(),
 	);
 	expect(html).toContain("virtual:catalog-entry");
