@@ -55,6 +55,6 @@ For examples that deliberately occupy the entire viewport with `position: fixed`
 
 ## Publishing
 
-The `Publish to npm` GitHub Actions workflow runs only when a `v*` tag is pushed. It checks that the tag matches the package version, installs the frozen dependencies, runs tests, builds the package, and stages `@ruxex/component-catalog` for review. For example, set the package version to `0.2.0` and push the tag `v0.2.0`.
+The `Publish to npm` GitHub Actions workflow runs only when a `v*` tag is pushed. It checks that the tag matches the package version, installs the frozen dependencies, runs tests, builds the package, and stages `@ruxex/component-catalog` for review. For example, set the package version to `0.2.1` and push the tag `v0.2.1`.
 
 The workflow uses npm Trusted Publishing with GitHub Actions, configured for organization/user `Ruxex`, repository `ruxex-catalog`, and workflow filename `publish.yml`. It stages the package with OIDC; a package maintainer reviews and approves the staged version on npm, where npm requires MFA before it goes live. No `NPM_TOKEN` secret is needed. Staged publishing requires npm CLI 11.15.0 or later.

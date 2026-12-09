@@ -66,6 +66,11 @@ describe("Catalog", () => {
 			}),
 		).toBeTruthy();
 		expect(screen.getByText("Composer preview")).toBeTruthy();
+		expect(
+			screen.getByText("Composer preview").parentElement?.classList.contains(
+				"rc-preview",
+			),
+	).toBe(true);
 	});
 
 	it("switches between already loaded entries without a loading state", () => {

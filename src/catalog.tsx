@@ -176,59 +176,63 @@ export function Catalog({
 					{entry ? (
 						<>
 							<h1>{entry.title}</h1>
-							<div className="rc-controls">
-								{Object.entries(entry.controls ?? {}).map(([name, control]) => (
-									<label key={name}>
-										{name}
-										{control.type === "select" ? (
-											<select
-												value={String(values[name])}
-												onChange={(e) =>
-													setValues({ ...values, [name]: e.target.value })
-												}
-											>
-												{control.options.map((option) => (
-													<option key={option}>{option}</option>
-												))}
-											</select>
-										) : (
-											<input
-												type={
-													control.type === "boolean" ? "checkbox" : control.type
-												}
-												checked={
-													control.type === "boolean"
-														? Boolean(values[name])
-														: undefined
-												}
-												value={
-													control.type === "boolean"
-														? undefined
-														: String(values[name])
-												}
-												onChange={(e) =>
-													setValues({
-														...values,
-														[name]:
-															control.type === "boolean"
-																? e.target.checked
-																: control.type === "number"
-																	? e.target.valueAsNumber
-																	: e.target.value,
-													})
-												}
-											/>
-										)}
-									</label>
-								))}
-							</div>
+							{Object.keys(entry.controls ?? {}).length > 0 && (
+								<div className="rc-controls">
+									{Object.entries(entry.controls ?? {}).map(([name, control]) => (
+										<label key={name}>
+											{name}
+											{control.type === "select" ? (
+												<select
+													value={String(values[name])}
+													onChange={(e) =>
+														setValues({ ...values, [name]: e.target.value })
+													}
+												>
+													{control.options.map((option) => (
+														<option key={option}>{option}</option>
+													))}
+												</select>
+											) : (
+												<input
+													type={
+														control.type === "boolean" ? "checkbox" : control.type
+													}
+													checked={
+														control.type === "boolean"
+															? Boolean(values[name])
+															: undefined
+													}
+													value={
+														control.type === "boolean"
+															? undefined
+															: String(values[name])
+													}
+													onChange={(e) =>
+														setValues({
+															...values,
+															[name]:
+																control.type === "boolean"
+																	? e.target.checked
+																	: control.type === "number"
+																		? e.target.valueAsNumber
+																		: e.target.value,
+														})
+													}
+												/>
+											)}
+										</label>
+									))}
+								</div>
+							)}
 							<div className="rc-variants">
 								{entry.variants.map((variant) => (
 									<section key={variant.name} className="rc-variant">
 										<h2>{variant.name}</h2>
 										<div
 											className={
-												entry.contain ? "rc-preview-contained" : undefined
+												entry.contain
+													? "rc-preview rc-preview-contained"
+													: "rc-preview"
 											}
 										>
 											<ExampleBoundary key={`${entry.title}:${variant.name}`}>
