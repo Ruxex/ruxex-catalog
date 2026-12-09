@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
 	initialControls,
 	type Control,
@@ -28,6 +28,79 @@ export type Entry = {
 	contain?: boolean;
 };
 
+type CatalogItem = { entry: Entry; index: number; label: string };
+type CatalogGroup = {
+	label: string;
+	groups: Map<string, CatalogGroup>;
+	items: CatalogItem[];
+};
+
+function titleParts(title: string) {
+	const parts = title
+		.split("/")
+		.map((part) => part.trim())
+		.filter(Boolean);
+	return parts.length > 0 ? parts : [title];
+}
+
+function buildCatalogTree(entries: readonly Entry[]) {
+	const root: CatalogGroup = { label: "", groups: new Map(), items: [] };
+	for (const [index, entry] of entries.entries()) {
+		const parts = titleParts(entry.title);
+		const label = parts.pop() ?? entry.title;
+		let parent = root;
+		for (const part of parts) {
+			let group = parent.groups.get(part);
+			if (!group) {
+				group = { label: part, groups: new Map(), items: [] };
+				parent.groups.set(part, group);
+			}
+			parent = group;
+		}
+		parent.items.push({ entry, index, label });
+	}
+	return root;
+}
+
+function NavigationItems({
+	group,
+	selectedIndex,
+	selectEntry,
+}: {
+	group: CatalogGroup;
+	selectedIndex: number;
+	selectEntry: (index: number) => void;
+}) {
+	return (
+		<ul>
+			{[...group.groups.values()].map((child) => (
+				<li key={child.label}>
+					<details className="rc-nav-group" open>
+						<summary>{child.label}</summary>
+						<NavigationItems
+							group={child}
+							selectedIndex={selectedIndex}
+							selectEntry={selectEntry}
+						/>
+					</details>
+				</li>
+			))}
+			{group.items.map(({ entry, index, label }) => (
+				<li key={entry.title}>
+					<button
+						type="button"
+						aria-label={entry.title}
+						aria-current={index === selectedIndex ? "page" : undefined}
+						onClick={() => selectEntry(index)}
+					>
+						{label}
+					</button>
+				</li>
+			))}
+		</ul>
+	);
+}
+
 export function Catalog({
 	entries,
 	onThemeChange,
@@ -38,6 +111,7 @@ export function Catalog({
 	wrapVariant?: (children: React.ReactNode, title: string) => React.ReactNode;
 }) {
 	const [index, setIndex] = useState(0);
+	const catalogTree = useMemo(() => buildCatalogTree(entries), [entries]);
 	const [theme, setTheme] = useState<Theme>(readTheme);
 	const mainRef = useRef<HTMLElement>(null);
 	const entry = entries[index];
@@ -92,16 +166,11 @@ export function Catalog({
 			</header>
 			<div className="rc-layout">
 				<nav className="rc-nav" aria-label="Components">
-					{entries.map((item, i) => (
-						<button
-							key={item.title}
-							type="button"
-							aria-current={index === i ? "page" : undefined}
-							onClick={() => selectEntry(i)}
-						>
-							{item.title}
-						</button>
-					))}
+					<NavigationItems
+						group={catalogTree}
+						selectedIndex={index}
+						selectEntry={selectEntry}
+					/>
 				</nav>
 				<main ref={mainRef} className="rc-main">
 					{entry ? (

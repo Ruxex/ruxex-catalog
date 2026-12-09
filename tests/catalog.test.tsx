@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import React, { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Catalog } from "../src/catalog.js";
 
@@ -10,6 +16,58 @@ afterEach(() => {
 });
 
 describe("Catalog", () => {
+	it("nests slash-separated titles into any number of catalog levels", () => {
+		render(
+			<Catalog
+				entries={[
+					{
+						title: "Feature / Conversation / Composer",
+						variants: [
+							{ name: "Default", render: () => <span>Composer preview</span> },
+						],
+					},
+					{
+						title: "Feature / Conversation / Internal / Message List",
+						variants: [
+							{ name: "Default", render: () => <span>Message list preview</span> },
+						],
+					},
+				]}
+			/>,
+		);
+
+		const nav = screen.getByRole("navigation", { name: "Components" });
+		const featureSummary = within(nav).getByText("Feature", {
+			selector: "summary",
+		});
+		const featureDetails = featureSummary.closest("details");
+		expect(featureDetails).toBeTruthy();
+		const conversationSummary = within(featureDetails as HTMLElement).getByText(
+			"Conversation",
+			{ selector: "summary" },
+		);
+		expect(conversationSummary.closest("details")?.parentElement?.closest("details")).toBe(
+			featureDetails,
+		);
+		const conversationDetails = conversationSummary.closest("details");
+		const internalSummary = within(conversationDetails as HTMLElement).getByText(
+			"Internal",
+			{ selector: "summary" },
+		);
+		expect(
+			within(internalSummary.closest("details") as HTMLElement).getByRole(
+				"button",
+				{ name: "Feature / Conversation / Internal / Message List" },
+			),
+		).toBeTruthy();
+		expect(
+			within(nav).getByRole("button", {
+				name: "Feature / Conversation / Composer",
+			}),
+		).toBeTruthy();
+		expect(screen.getByText("Composer preview")).toBeTruthy();
+	});
+
 	it("switches between already loaded entries without a loading state", () => {
 		render(
 			<Catalog

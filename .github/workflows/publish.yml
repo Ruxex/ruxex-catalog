@@ -32,7 +32,7 @@ jobs:
           version: 12.15.0
 
       - name: Ensure npm supports OIDC trusted publishing
-        run: npm install --global npm@11.5.1
+        run: npm install --global npm@11.15.0
 
       - name: Verify tag matches package version
         env:
@@ -53,7 +53,5 @@ jobs:
       - name: Build package
         run: pnpm build
 
-      - name: Publish package
-        run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Stage package for MFA approval
+        run: npm stage publish

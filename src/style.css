@@ -37,16 +37,34 @@
 	min-height: 0;
 }
 .rc-nav {
-	display: flex;
-	flex-direction: column;
-	align-items: stretch;
-	gap: 0.2rem;
 	min-height: 0;
 	overflow: auto;
 	padding: 1rem;
 	border-right: 1px solid #8888;
 }
+.rc-nav ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.rc-nav ul ul {
+	margin: 0.15rem 0 0.25rem 0.35rem;
+	padding-left: 0.65rem;
+	border-left: 1px solid #8885;
+}
+.rc-nav li + li {
+	margin-top: 0.15rem;
+}
+.rc-nav-group > summary {
+	border-radius: 0.35rem;
+	cursor: pointer;
+	padding: 0.45rem 0.55rem;
+}
+.rc-nav-group[open] > summary {
+	font-weight: 650;
+}
 .rc-nav button {
+	width: 100%;
 	border: 0;
 	border-radius: 0.35rem;
 	background: transparent;
@@ -103,10 +121,17 @@
 	overflow: auto;
 }
 .rc-nav button:focus-visible,
+.rc-nav-group > summary:focus-visible,
 .rc-header select:focus-visible,
 .rc-controls :focus-visible {
 	outline: 2px solid #3275bf;
 	outline-offset: 2px;
+}
+@media (hover: hover) {
+	.rc-nav-group > summary:hover,
+	.rc-nav button:hover {
+		background: #8882;
+	}
 }
 @media (max-width: 42rem) {
 	.rc-layout {
